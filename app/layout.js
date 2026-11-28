@@ -27,7 +27,7 @@ export const metadata = {
 };
 
 // viewport-fit=cover lets the phone tab bar pad itself above the iPhone home indicator.
-export const viewport = { width:'device-width', initialScale:1, viewportFit:'cover', themeColor:'#071A33' };
+export const viewport = { width:'device-width', initialScale:1, viewportFit:'cover', themeColor:'#172554' };
 
 export default function RootLayout({ children }){
   return (

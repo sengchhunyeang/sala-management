@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useSchool } from '@/components/SchoolProvider';
 import { useDialogs } from '@/components/dialogs';
-import { DataTable, LetterBadge, Options } from '@/components/ui';
+import { DataTable, LetterBadge, Options, Who } from '@/components/ui';
 import { SUBJECTS, avgScore, byId, classOpts, classStudents, fmtDate, latestExam } from '@/lib/school';
 
 // Keeps the typed text locally so partial input isn't clamped mid-keystroke;
@@ -40,7 +40,7 @@ export default function Gradebook(){
   const sc = list.map(x => S.grades[`${exam}|${ui.gSub}|${x.id}`]).filter(v => v!==''&&v!=null).map(Number);
   const passed = sc.filter(v => v>=pass).length;
   const rows = list.map(x => { const k = `${exam}|${ui.gSub}|${x.id}`, v = S.grades[k]; const ea = avgScore(S,(e,sub,sid)=>e===exam&&sid===x.id); return <tr key={x.id}>
-    <td><b>{x.name}</b><div className="small muted">{x.code}</div></td>
+    <td><Who name={x.name} sub={x.code}/></td>
     <td><ScoreInput key={k} gkey={k} stored={v} pass={pass} label={`Score for ${x.name}`}/></td>
     <td><LetterBadge x={v ?? null}/></td>
     <td className="num">{ea==null?'—':ea.toFixed(1)}</td>

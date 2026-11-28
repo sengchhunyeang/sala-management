@@ -7,7 +7,18 @@ const BADGE = {Paid:'ok',Active:'ok','On loan':'ok',Partial:'warn',Unpaid:'warn'
 export const Badge = ({ t }) => <span className={`badge ${BADGE[t]||'mute'}`}>{t}</span>;
 
 export const LetterBadge = ({ x }) => x==null||x==='' ? <span className="muted">—</span>
-  : <span className={`badge ${x>=70?'ok':x>=40?'warn':'bad'}`}>{letter(x)}</span>;
+  : <span className={`badge letter ${x>=70?'ok':x>=40?'warn':'bad'}`}>{letter(x)}</span>;
+
+// Round initials chip; the colour is picked from the name so it stays the same.
+export function Avatar({ name='', lg }){
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const init = parts.length ? (Array.from(parts[0])[0] + (parts.length > 1 ? Array.from(parts.at(-1))[0] : '')).toUpperCase() : '?';
+  let h = 0; for (const ch of name) h = (h*31 + ch.codePointAt(0)) % 997;
+  return <span className={`avatar a${h%4}${lg?' lg':''}`} aria-hidden="true">{init}</span>;
+}
+
+// Avatar with a name and an optional second line.
+export const Who = ({ name, sub, children }) => <div className="who"><Avatar name={name}/><div>{children || <b>{name}</b>}{sub ? <div className="small muted">{sub}</div> : null}</div></div>;
 
 export const Icon = ({ id }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[id]}/></svg>
@@ -16,12 +27,13 @@ export const Icon = ({ id }) => (
 export const Options = ({ list }) => list.map(o => { const [v,l] = Array.isArray(o)?o:[o,o]; return <option key={v} value={v}>{l}</option>; });
 
 export function Bars({ data, max=100, fmt=v=>v, color='var(--navy-ink)' }){
-  const step=64, bw=32, h=170, w=Math.max(data.length*step+20,300);
+  const step=64, bw=30, h=170, w=Math.max(data.length*step+20,300);
   return <div className="scroll"><svg viewBox={`0 0 ${w} ${h+40}`} width={w} height={h+40} role="img">
     {[0,.5,1].map(f => { const y = 12 + h - f*h; return <line key={f} className="grid" x1="0" x2={w} y1={y} y2={y}/>; })}
     {data.map((d,i) => { const x=i*step+22, bh = d.value==null?0:Math.max(2,d.value/max*h);
       return <g key={i}>
-        <rect x={x} y={12+h-bh} width={bw} height={bh} rx="3" fill={d.color||color}><title>{`${d.label}: ${d.value==null?'no data':fmt(d.value)}`}</title></rect>
+        <rect className="track" x={x} y={12} width={bw} height={h} rx="6"/>
+        <rect x={x} y={12+h-bh} width={bw} height={bh} rx="6" fill={d.color||color}><title>{`${d.label}: ${d.value==null?'no data':fmt(d.value)}`}</title></rect>
         <text x={x+bw/2} y={8+h-bh} textAnchor="middle" className="cv">{d.value==null?'':fmt(d.value)}</text>
         <text x={x+bw/2} y={h+32} textAnchor="middle" className="cl">{d.label}</text>
       </g>; })}

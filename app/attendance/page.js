@@ -1,6 +1,6 @@
 'use client';
 import { useSchool } from '@/components/SchoolProvider';
-import { DataTable, Options } from '@/components/ui';
+import { DataTable, Options, Who } from '@/components/ui';
 import { byId, classOpts, classStudents, pct, rateFor, today } from '@/lib/school';
 
 const NAMES = {P:'Present',L:'Late',A:'Absent'};
@@ -15,7 +15,7 @@ export default function Attendance(){
   const un = list.length - c.P - c.L - c.A;
   const mark = (ids, v) => update(D => { const r = D.attendance[key] || (D.attendance[key] = {}); ids.forEach(id => { r[id] = v; }); });
   const rows = list.map(x => <tr key={x.id}>
-    <td><b>{x.name}</b><div className="small muted">{x.code}</div></td>
+    <td><Who name={x.name} sub={x.code}/></td>
     <td><div className="seg" role="group" aria-label={`Attendance for ${x.name}`}>{['P','L','A'].map(v =>
       <button key={v} className={v} aria-pressed={rec[x.id]===v} onClick={() => mark([x.id], v)}>{NAMES[v]}</button>)}</div></td>
     <td className="num">{pct(rateFor(S,(d,cc,s)=>s===x.id))}</td>

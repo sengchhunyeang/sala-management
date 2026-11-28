@@ -1,11 +1,14 @@
 'use client';
 import Link from 'next/link';
 import { useSchool } from '@/components/SchoolProvider';
-import { Bars } from '@/components/ui';
-import { attDates, fmtDate, pct, rateFor, today, unmarkedToday } from '@/lib/school';
+import { Bars, Icon } from '@/components/ui';
+import { ROLES, attDates, fmtDate, pct, rateFor, today, unmarkedToday } from '@/lib/school';
+
+const QUICK = [['attendance','Take attendance'],['students','Students'],['gradebook','Enter grades'],['timetable','Timetable'],['reports','View reports']];
 
 export default function Dashboard(){
-  const { S } = useSchool();
+  const { S, role } = useSchool();
+  const quick = QUICK.filter(([id]) => ROLES[role].includes(id)).slice(0, 4);
   const TODAY = today();
   const dates = attDates(S).slice(-10);
   const active = S.students.filter(x => x.status==='Active');
@@ -29,10 +32,13 @@ export default function Dashboard(){
       <div className="term">{S.settings.term}, {S.settings.year}</div>
     </section>
     <div className="stats">
-      <div className="stat"><div className="l">Enrolled students</div><div className="v">{active.length}</div><div className="small muted">{girls} girls and {active.length-girls} boys in {S.classes.length} classes</div></div>
-      <div className="stat k"><div className="l">Teaching staff</div><div className="v">{S.teachers.filter(t=>t.status==='Active').length}</div><div className="small muted">1 teacher for every {Math.round(active.length/Math.max(1,S.teachers.length))} students</div></div>
-      <div className={`stat ${unmarked.length?'r':''}`}><div className="l">Attendance today</div><div className="v">{pct(todayRate)}</div><div className="small muted">{todayRate==null?`Not taken yet. Last school day was ${pct(lastRate)}.`:`${S.classes.length-unmarked.length} of ${S.classes.length} classes marked`}</div></div>
+      <div className="stat"><div className="ico"><Icon id="students"/></div><div className="l">Enrolled students</div><div className="v">{active.length}</div><div className="small muted">{girls} girls and {active.length-girls} boys in {S.classes.length} classes</div></div>
+      <div className="stat k"><div className="ico"><Icon id="teachers"/></div><div className="l">Teaching staff</div><div className="v">{S.teachers.filter(t=>t.status==='Active').length}</div><div className="small muted">1 teacher for every {Math.round(active.length/Math.max(1,S.teachers.length))} students</div></div>
+      <div className={`stat ${unmarked.length?'r':''}`}><div className="ico"><Icon id="attendance"/></div><div className="l">Attendance today</div><div className="v">{pct(todayRate)}</div><div className="small muted">{todayRate==null?`Not taken yet. Last school day was ${pct(lastRate)}.`:`${S.classes.length-unmarked.length} of ${S.classes.length} classes marked`}</div></div>
     </div>
+    <nav className="quick" aria-label="Shortcuts">
+      {quick.map(([id,text]) => <Link key={id} href={'/'+id}><span><Icon id={id}/></span>{text}</Link>)}
+    </nav>
     <div className="cols wide-left">
       <div className="panel"><div className="panel-head"><h3>Attendance, last {dates.length} school days</h3><span className="small muted">Present or late</span></div>
         {dates.length ? <Bars data={dates.map(d => ({label:new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}), value:Math.round(rateFor(S,x=>x===d)*100)}))} fmt={v=>v+'%'}/> : <p className="empty">No attendance recorded yet.</p>}

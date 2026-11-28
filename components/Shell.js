@@ -40,6 +40,19 @@ export default function Shell({ children }){
   const path = usePathname(), router = useRouter();
   const [sideOpen, setSideOpen] = useState(false);
   const pwa = usePwa();
+  // Light/dark: follows the device until the user picks one (kept in localStorage).
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const saved = localStorage.getItem('sala-sms-theme');
+    if (saved) document.documentElement.dataset.theme = saved;
+    setDark(saved ? saved==='dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  }, []);
+  const toggleTheme = () => {
+    const next = dark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('sala-sms-theme', next);
+    setDark(!dark);
+  };
   const install = async () => {
     if (pwa.canPrompt){ if (await pwa.promptInstall()) toast('Sala SMS is installing on this device'); }
     else openModal('Install Sala SMS', <InstallHelp ios={pwa.ios}/>);
@@ -52,15 +65,15 @@ export default function Shell({ children }){
   useEffect(() => { if (S && !allowed) router.replace('/'); }, [S, allowed, router]);
   useEffect(() => { if (S) document.title = label + ' – ' + S.settings.school; }, [S, label]);
 
-  if (loadError) return <div className="app"><div className="card" style={{margin:'40px auto', maxWidth:520}}>
-    <img src="/logo.png" alt="School logo" width="120" height="120" style={{display:'block',margin:'0 auto 12px'}}/>
+  if (loadError) return <div className="boot"><div className="card">
+    <img src="/logo.png" alt="School logo" width="72" height="72" style={{display:'block',margin:'0 auto 14px'}}/>
     <h3>Cannot reach the school data</h3>
     <p className="small">{loadError}</p>
     <p className="small">{!navigator.onLine || /Failed to fetch|Load failed|NetworkError/.test(loadError)
       ? 'You are offline. Connect to the internet, then reload to see school data.'
       : 'Check that PostgreSQL is running and that DATABASE_URL in .env.local is correct, then reload.'}</p>
   </div></div>;
-  if (!S || !ui) return <div className="app" />;
+  if (!S || !ui) return <div className="boot" role="status"><img src="/logo-mark.png" alt="" width="72" height="72"/><div className="spinner"></div><span>Loading school data…</span></div>;
 
   const counts = {attendance: unmarkedToday(S).length};
   let grp = null;
@@ -98,6 +111,11 @@ export default function Shell({ children }){
           </button>
           <h1>{label}</h1>
           <span className="date">{new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</span>
+          <button className="theme" onClick={toggleTheme} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {dark ? <path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/> : <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>}
+            </svg>
+          </button>
           {!pwa.installed && <button className="btn sm install" onClick={install} title="Install Sala SMS on this device">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
             Install app

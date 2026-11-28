@@ -1,7 +1,7 @@
 'use client';
 import { useSchool } from '@/components/SchoolProvider';
 import { useDialogs } from '@/components/dialogs';
-import { Badge, DataTable, Options } from '@/components/ui';
+import { Badge, DataTable, Options, Who } from '@/components/ui';
 import { STATUSES, classOpts, clsName, pct, rateFor, stuName } from '@/lib/school';
 
 export default function Students(){
@@ -15,7 +15,7 @@ export default function Students(){
     () => d.removeStudent(id));
   const rows = list.map(x => <tr key={x.id}>
     <td className="muted">{x.code}</td>
-    <td><button className="link" onClick={() => d.stuProfile(x.id)}>{x.name}</button></td>
+    <td><Who name={x.name}><button className="link" onClick={() => d.stuProfile(x.id)}>{x.name}</button></Who></td>
     <td>{x.gender}</td><td>{clsName(S,x.classId)}</td>
     <td>{x.guardian}</td><td>{x.phone}</td>
     <td className="num">{pct(rateFor(S,(dd,c,s)=>s===x.id))}</td>
